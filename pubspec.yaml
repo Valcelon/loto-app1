@@ -1,0 +1,139 @@
+name: loto_app
+description: Loto Facil +Facil
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  lib/main.dart
+  import 'package:flutter/material.dart';
+import 'app.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+lib/app.dart
+import 'package:flutter/material.dart';
+import 'screens/home_screen.dart';
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomeScreen(),
+    );
+  }
+}
+lib/screens/home_screen.dart
+import 'package:flutter/material.dart';
+import '../services/generator_service.dart';
+import '../widgets/jogo_card.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final generator = GeneratorService();
+
+  List<List<int>> jogos = [];
+
+  List<int> ultimo = [1,2,4,5,6,10,11,12,17,18,19,21,22,23,24];
+
+  void gerar() {
+    setState(() {
+      jogos = generator.gerarJogos(ultimo);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("LOTOFÁCIL +FÁCIL"),
+        backgroundColor: const Color(0xFF1B5E20),
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: gerar,
+            child: const Text("GERAR JOGOS"),
+          ),
+          Expanded(
+            child: ListView(
+              children: jogos.map((j) => JogoCard(jogo: j)).toList(),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+lib/services/generator_service.dart
+import 'dart:math';
+
+class GeneratorService {
+  final Random random = Random();
+
+  List<List<int>> gerarJogos(List<int> ultimo) {
+    List<int> todos = List.generate(25, (i) => i + 1);
+
+    List<int> naoSaiu =
+        todos.where((n) => !ultimo.contains(n)).toList();
+
+    ultimo.shuffle();
+    naoSaiu.shuffle();
+
+    List<int> A = ultimo.take(9).toList();
+    List<int> B = ultimo.skip(3).take(9).toList();
+
+    List<int> C = naoSaiu.take(6).toList();
+    List<int> D = naoSaiu.skip(2).take(6).toList();
+
+    return [
+      [...A, ...C]..sort(),
+      [...A, ...D]..sort(),
+      [...B, ...C]..sort(),
+      [...B, ...D]..sort(),
+    ];
+  }
+}
+lib/widgets/jogo_card.dart
+import 'package:flutter/material.dart';
+
+class JogoCard extends StatelessWidget {
+  final List<int> jogo;
+
+  const JogoCard({super.key, required this.jogo});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.all(8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          jogo.map((n) => n.toString().padLeft(2, '0')).join(" "),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+  
